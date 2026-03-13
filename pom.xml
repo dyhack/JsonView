@@ -31,33 +31,41 @@
             <version>2.6</version>
         </dependency>
 
-        <!--- 下面部分依赖先执行lib/install.bat把jar安装到本地仓库里 -->
+        <!--- NetBeans 依赖 -->
         <dependency>
             <groupId>com.fifesoft</groupId>
             <artifactId>rsyntaxtextarea</artifactId>
             <version>2.6.1</version>
         </dependency>
         <dependency>
-            <groupId>org.netbeans</groupId>
+            <groupId>org.netbeans.api</groupId>
             <artifactId>org-netbeans-swing-tabcontrol</artifactId>
-            <version>200804211638</version>
+            <version>RELEASE113</version>
         </dependency>
         <dependency>
-            <groupId>org.netbeans</groupId>
+            <groupId>org.netbeans.api</groupId>
             <artifactId>org-openide-awt</artifactId>
-            <version>200804211638</version>
+            <version>RELEASE113</version>
         </dependency>
         <dependency>
-            <groupId>org.netbeans</groupId>
+            <groupId>org.netbeans.api</groupId>
             <artifactId>org-openide-util</artifactId>
-            <version>200804211638</version>
+            <version>RELEASE113</version>
         </dependency>
         <dependency>
-            <groupId>org.netbeans</groupId>
+            <groupId>org.netbeans.api</groupId>
             <artifactId>org-openide-windows</artifactId>
-            <version>200804211638</version>
+            <version>RELEASE113</version>
         </dependency>
-        <!--- 上面部分依赖先执行lib/install.bat把jar安装到本地仓库里 -->
+        <!--- NetBeans 依赖结束 -->
+
+        <!-- Test Dependencies -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
