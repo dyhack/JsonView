@@ -208,6 +208,49 @@ public class MainApp extends javax.swing.JFrame {
             }
         });
         editMenu.add(menuItemFormat);
+
+        JMenu jsonlSubMenu = new JMenu("JSONL工具");
+        JMenuItem menuItemFormatJsonl = createMenuItem("格式化JSONL", 0);
+        menuItemFormatJsonl.setAccelerator(null);
+        menuItemFormatJsonl.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evt) {
+                formatJsonL();
+            }
+        });
+        jsonlSubMenu.add(menuItemFormatJsonl);
+
+        JMenuItem menuItemValidateJsonl = createMenuItem("验证JSONL", 0);
+        menuItemValidateJsonl.setAccelerator(null);
+        menuItemValidateJsonl.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evt) {
+                validateJsonL();
+            }
+        });
+        jsonlSubMenu.add(menuItemValidateJsonl);
+
+        JMenuItem menuItemToJsonArray = createMenuItem("JSONL转JSON数组", 0);
+        menuItemToJsonArray.setAccelerator(null);
+        menuItemToJsonArray.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evt) {
+                jsonlToJsonArray();
+            }
+        });
+        jsonlSubMenu.add(menuItemToJsonArray);
+
+        JMenuItem menuItemFromJsonArray = createMenuItem("JSON数组转JSONL", 0);
+        menuItemFromJsonArray.setAccelerator(null);
+        menuItemFromJsonArray.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evt) {
+                jsonArrayToJsonl();
+            }
+        });
+        jsonlSubMenu.add(menuItemFromJsonArray);
+
+        editMenu.add(jsonlSubMenu);
         return editMenu;
     }
 
@@ -358,9 +401,89 @@ public class MainApp extends javax.swing.JFrame {
         //格式化字符串
         JTextArea ta = getTextArea();
         String text = ta.getText();
+        if (StringUtils.isBlank(text)) {
+            return;
+        }
         char c = text.trim().charAt(0);
         if (c == '{' || c == '[') {
             buildJson(text);
+        }
+    }
+
+    private void formatJsonL() {
+        try {
+            String text = getTextArea().getText();
+            if (StringUtils.isBlank(text)) {
+                return;
+            }
+            List<Object> dataList = JsonLUtils.fromJsonLString(text);
+            String result = JsonLUtils.toJsonLString(dataList);
+            getTextArea().setText(result);
+        } catch (JsonLException ex) {
+            showMessageDialog("JSONL格式化失败", "第" + ex.getLineNumber() + "行: " + ex.getMessage());
+        }
+    }
+
+    private void validateJsonL() {
+        String text = getTextArea().getText();
+        if (StringUtils.isBlank(text)) {
+            showMessageDialog("JSONL验证", "内容为空");
+            return;
+        }
+        JsonLValidationResult result = JsonLUtils.validateJsonLString(text);
+        if (result.isValid()) {
+            showMessageDialog("JSONL验证成功", 
+                "验证通过！\n总行数: " + result.getTotalLines() + "\n有效JSON行: " + result.getValidLines());
+        } else {
+            StringBuilder sb = new StringBuilder();
+            sb.append("验证失败！\n");
+            sb.append("总行数: ").append(result.getTotalLines()).append("\n");
+            sb.append("有效行: ").append(result.getValidLines()).append("\n");
+            sb.append("无效行: ").append(result.getInvalidLines()).append("\n\n");
+            sb.append("错误详情:\n");
+            for (JsonLValidationResult.ValidationError error : result.getErrors()) {
+                sb.append(error.toString()).append("\n");
+            }
+            showMessageDialog("JSONL验证失败", sb.toString());
+        }
+    }
+
+    private void jsonlToJsonArray() {
+        try {
+            String text = getTextArea().getText();
+            if (StringUtils.isBlank(text)) {
+                return;
+            }
+            List<Object> dataList = JsonLUtils.fromJsonLString(text);
+            String jsonText = JSON.toJSONString(dataList, 
+                SerializerFeature.WriteMapNullValue, SerializerFeature.PrettyFormat);
+            jsonText = StringEscapeUtils.unescapeJava(jsonText);
+            getTextArea().setText(jsonText);
+        } catch (JsonLException ex) {
+            showMessageDialog("转换失败", "第" + ex.getLineNumber() + "行: " + ex.getMessage());
+        }
+    }
+
+    private void jsonArrayToJsonl() {
+        try {
+            String text = getTextArea().getText();
+            if (StringUtils.isBlank(text)) {
+                return;
+            }
+            Object obj = JSON.parse(text.trim(), Feature.AllowSingleQuotes);
+            if (obj instanceof JSONArray) {
+                JSONArray jsonArray = (JSONArray) obj;
+                List<Object> list = new ArrayList<>();
+                for (int i = 0; i < jsonArray.size(); i++) {
+                    list.add(jsonArray.get(i));
+                }
+                String jsonlText = JsonLUtils.toJsonLString(list);
+                getTextArea().setText(jsonlText);
+            } else {
+                showMessageDialog("转换失败", "当前内容不是JSON数组格式！");
+            }
+        } catch (Exception ex) {
+            showMessageDialog("转换失败", ex.getMessage());
         }
     }
 
